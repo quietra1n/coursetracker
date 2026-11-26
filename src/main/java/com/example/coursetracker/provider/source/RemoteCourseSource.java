@@ -94,8 +94,13 @@ public class RemoteCourseSource implements CourseSource {
     }
 
     private boolean matches(Course course, CourseQuery q) {
-        if (q.topic() != null && !q.topic().isBlank()
-                && !course.topic().toLowerCase(Locale.ROOT).contains(q.topic().toLowerCase(Locale.ROOT))) return false;
+        if (q.topic() != null && !q.topic().isBlank()) {
+            String needle = q.topic().toLowerCase(Locale.ROOT);
+            String topic = course.topic() == null ? "" : course.topic().toLowerCase(Locale.ROOT);
+            String title = course.title() == null ? "" : course.title().toLowerCase(Locale.ROOT);
+            // Тема ищется и в теме, и в названии: "Docker" находил курс с темой DevOps.
+            if (!topic.contains(needle) && !title.contains(needle)) return false;
+        }
         if (q.level() != null && !course.level().equalsIgnoreCase(q.level())) return false;
         if (q.platform() != null && !course.platform().equalsIgnoreCase(q.platform())) return false;
         if (q.language() != null && !q.language().equalsIgnoreCase(course.language())) return false;

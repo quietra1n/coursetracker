@@ -30,7 +30,11 @@
         <label class="check"><input type="checkbox" name="certificate" value="true" th:checked="${query.certificate}"> с сертификатом</label>
         <label class="check"><input type="checkbox" name="realOnly" value="true" th:checked="${query.realOnly}"> только реальные курсы</label>
         <button class="btn btn-primary" type="submit">Применить</button>
+        <a class="btn btn-ghost" th:href="@{/ui/courses}">Сбросить фильтры</a>
     </form>
+    <p class="muted small">Примеры значений: тема — Java, SQL, Spring, DevOps (ищется также в названии);
+        уровень — beginner, middle, advanced; платформа — Stepik, Coursera, Udemy; язык — ru / en.
+        Бюджет — число в рублях, например 30 или 50.</p>
 
     <p class="error" th:if="${error != null}" th:text="${error}"></p>
     <div class="notice" th:if="${warnings != null and !warnings.isEmpty()}">
@@ -65,7 +69,9 @@
             </tr>
             </tbody>
         </table>
-        <p class="muted" th:if="${courses.isEmpty()}">Курсы по таким фильтрам не найдены. Попробуйте сбросить фильтры.</p>
+        <p class="muted" th:if="${courses.isEmpty()}">
+            Курсы по таким фильтрам не найдены. <a th:href="@{/ui/courses}">Сбросить фильтры</a>.
+        </p>
     </div>
     <div class="card" th:if="${sourceStatus != null}">
         <h2>Статус источников</h2>

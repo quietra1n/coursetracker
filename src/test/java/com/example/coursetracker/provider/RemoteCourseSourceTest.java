@@ -45,6 +45,17 @@ class RemoteCourseSourceTest {
         assertTrue(response.warnings().stream().anyMatch(w -> w.contains("Реальных курсов нет")));
     }
 
+    @Test
+    void topicFilterAlsoMatchesCourseTitle() {
+        RemoteCourseSource source = sourceWith(platform -> {
+            throw new PlatformClient.PlatformHttpException(platform, 401);
+        });
+
+        CourseResponse response = source.getCourses(new CourseQuery("Docker", null, null, null, null, null, false, 10));
+        assertEquals(1, response.returned());
+        assertTrue(response.courses().get(0).title().contains("Docker"));
+    }
+
     private RemoteCourseSource sourceWith(PlatformFetcher fetcher) {
         PlatformClient client = new PlatformClient(null, null, "", "", "") {
             @Override
