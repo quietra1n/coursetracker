@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CourseTracker — лёгкая демо-страница</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f6f8; --surface: #fff; --text: #17202c; --muted: #667183;
+      --border: #dfe3ea; --accent: #2f6fed; --accent-text: #fff; --shadow: 0 6px 20px rgba(20,32,54,.08);
+      --transition: 180ms ease;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111722; --surface: #1b2332; --text: #e7ecf5; --muted: #9aa7bb;
+      --border: #303c50; --accent: #6f9dff; --accent-text: #0d1524; --shadow: 0 6px 20px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+      transition: background-color var(--transition), color var(--transition); }
+    .shell { width: min(1060px, calc(100% - 32px)); margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 18px 0; border-bottom: 1px solid var(--border); }
+    .brand { font-weight: 750; font-size: 20px; letter-spacing: -.4px; }
+    .brand span { color: var(--accent); }
+    button { min-height: 40px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer;
+      transition: transform var(--transition), opacity var(--transition); }
+    button:hover { transform: translateY(-1px); opacity: .92; }
+    h1 { font-size: 30px; margin: 34px 0 6px; }
+    .muted { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 24px 0; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; box-shadow: var(--shadow);
+      transition: background-color var(--transition), border-color var(--transition); }
+    .card strong { font-size: 17px; }
+    .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 20px 0; }
+    .node { padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    .arrow { color: var(--accent); font-size: 22px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--danger, #c33b3b); color: var(--danger, #c33b3b); }
+    .notice { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--surface); border-radius: 6px; }
+    code { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; }
+    footer { padding: 26px 0 40px; color: var(--muted); font-size: 12px; }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">CourseTracker<span>.</span></div>
+      <button id="theme" type="button">Переключить тему</button>
+    </header>
+
+    <main>
+      <h1>Трекер учебных курсов</h1>
+      <p class="muted">Статическая демо-страница: открывается прямо из файла, без сборки и внешних CDN.
+        Полный вариант работает на Java 17 / Spring Boot 3 и docker-compose.</p>
+
+      <div class="chain">
+        <div class="node"><strong>nginx :80</strong><div class="muted">публичная точка</div></div>
+        <span class="arrow">→</span>
+        <div class="node"><strong>gateway :8080</strong><div class="muted">UI, JWT, БД</div></div>
+        <span class="arrow">→</span>
+        <div class="node"><strong>catalog :8081</strong><div class="muted">план, скоринг, кэш</div></div>
+        <span class="arrow">→</span>
+        <div class="node"><strong>provider :8082</strong><div class="muted">внешние платформы</div></div>
+      </div>
+
+      <div class="grid">
+        <section class="card">
+          <strong>Каталог</strong>
+          <p class="muted">Фильтры по теме, уровню, платформе, бюджету, языку и сертификату. До 10 результатов.</p>
+          <span class="badge">ДЕМО</span>
+        </section>
+        <section class="card">
+          <strong>Сравнение</strong>
+          <p class="muted">8+ параметров, баллы 0–10 и объяснение весов: короче / дешевле / рейтинг выше.</p>
+          <span class="badge">ДЕМО</span>
+        </section>
+        <section class="card">
+          <strong>План обучения</strong>
+          <p class="muted">Цель, недели, часы в неделю, приоритет и прогноз на 3–6 месяцев.</p>
+          <span class="badge">ДЕМО</span>
+        </section>
+      </div>
+
+      <p class="notice"><strong>Честно об источниках:</strong> Stepik/Coursera/Udemy часто отвечают
+        401/403/429. Здесь показаны только демонстрационные записи; в настоящем приложении
+        при недоступности платформы они помечаются бейджем ДЕМО и предупреждением с кодом ответа.</p>
+
+      <p>Запуск полной версии: <code>docker compose build &amp;&amp; docker compose up -d</code>,
+        затем <code>http://localhost/</code>. Логин: <code>demo@example.com / demopass123</code>.</p>
+    </main>
+
+    <footer>Демо без сборки · см. README.md и docs/c4.md в корне проекта</footer>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var stored = null;
+      try { stored = localStorage.getItem('theme'); } catch (e) { /* ignore */ }
+      var preferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.setAttribute('data-theme', stored === 'dark' || stored === 'light' ? stored : preferred);
+      document.getElementById('theme').addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) { /* ignore */ }
+      });
+    })();
+  </script>
+</body>
+</html>

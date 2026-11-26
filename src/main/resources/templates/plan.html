@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/common :: head('План обучения')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('plan')}"></header>
+<main class="shell">
+    <h1>План обучения</h1>
+    <p class="muted">План строится в catalog; невыполнимые цели получают HTTP 400 с объяснением, а не «500 Whitelabel».</p>
+    <form class="card form-grid" method="post" th:action="@{/ui/plan}">
+        <label>Цель<input name="goal" th:value="${form != null} ? ${form.goal} : 'стать Java-разработчиком'"></label>
+        <label>Недель<input name="weeks" type="number" min="1" value="12"></label>
+        <label>Часов в неделю<input name="hoursPerWeek" type="number" min="1" value="6"></label>
+        <label>Число курсов<input name="courseCount" type="number" min="1" value="3"></label>
+        <label>Бюджет<input name="budget" type="number" min="0" step="1" placeholder="не задан"></label>
+        <label>Приоритет
+            <select name="priority">
+                <option value="скорость">скорость</option>
+                <option value="глубина">глубина</option>
+                <option value="сертификат">сертификат</option>
+            </select>
+        </label>
+        <button class="btn btn-primary" type="submit">Построить план</button>
+    </form>
+
+    <p class="error" th:if="${error != null}" th:text="${error}"></p>
+
+    <section class="card" th:if="${plan != null}">
+        <h2>Результат</h2>
+        <p th:text="'Доступно ' + ${plan.availableHours} + ' ч; запланировано ≈' + ${plan.plannedHours}
+                    + ' ч; курсов: ' + ${plan.selectedCourses}">Итоги</p>
+        <p class="notice" th:if="${plan.demoData}">Часть курсов демонстрационная: платформы не открыли данные.</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Неделя</th><th>Курс</th><th>Часов</th><th>Фокус</th></tr></thead>
+                <tbody>
+                <tr th:each="w : ${plan.weeks}">
+                    <td th:text="${w.week}">1</td>
+                    <td th:text="${w.courseTitle}">Курс</td>
+                    <td th:text="${w.hoursPerWeek}">2.0</td>
+                    <td th:text="${w.focus}">фокус</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <h3>Почему именно эти курсы</h3>
+        <p th:text="${plan.explanation}">объяснение весов</p>
+        <h3>Узкие места</h3>
+        <ul th:if="${!plan.bottlenecks.isEmpty()}"><li th:each="b : ${plan.bottlenecks}" th:text="${b}"></li></ul>
+        <p th:if="${plan.bottlenecks.isEmpty()}">Узких мест не обнаружено.</p>
+        <h3>Альтернативы</h3>
+        <ul><li th:each="a : ${plan.alternatives}" th:text="${a}"></li></ul>
+        <h3>Прогноз</h3>
+        <p th:text="${plan.forecast3m}">3 месяца</p>
+        <p th:text="${plan.forecast6m}">6 месяцев</p>
+    </section>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

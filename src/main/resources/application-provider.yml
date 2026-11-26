@@ -1,0 +1,19 @@
+server:
+  port: ${PROVIDER_PORT:8082}
+
+spring:
+  jpa:
+    repositories:
+      enabled: false
+    hibernate:
+      ddl-auto: none
+
+app:
+  external:
+    stepik-url: https://stepik.org/api/courses?order=-creation_date&page=1
+    coursera-url: https://api.coursera.org/api/courses.v1?limit=10&fields=name,description,primaryLanguages
+    udemy-url: https://www.udemy.com/api-2.0/courses/?page_size=10
+    timeout-ms: 3500
+    breaker:
+      failures-to-open: 3
+      open-seconds: 60

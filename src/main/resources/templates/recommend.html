@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/common :: head('Подбор курса')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('recommend')}"></header>
+<main class="shell">
+    <h1>Подбор курса под цель</h1>
+    <p class="muted">Оценка 0–10 и развёрнутое объяснение: веса видны, демо-курсы помечены.</p>
+    <form class="card form-grid" method="post" th:action="@{/ui/recommend}">
+        <label>Цель<input name="goal" value="DevOps и Docker"></label>
+        <label>Уровень
+            <select name="level"><option value="">любой</option><option value="beginner">beginner</option>
+                <option value="middle">middle</option><option value="advanced">advanced</option></select>
+        </label>
+        <label>Бюджет<input name="budget" type="number" min="0" placeholder="не задан"></label>
+        <label>Язык<input name="language" placeholder="ru / en"></label>
+        <label>Часов в неделю<input name="hoursPerWeek" type="number" min="1" value="6"></label>
+        <label class="check"><input type="checkbox" name="certificate" value="true"> нужен сертификат</label>
+        <button class="btn btn-primary" type="submit">Подобрать</button>
+    </form>
+    <p class="error" th:if="${error != null}" th:text="${error}"></p>
+    <section class="card" th:if="${recommendation != null}">
+        <h2 th:text="${recommendation.course.title}">Курс</h2>
+        <p class="score" th:text="'Оценка: ' + ${recommendation.score} + ' / 10'">Оценка</p>
+        <span class="badge demo" th:if="${recommendation.course.demo}">ДЕМО</span>
+        <p th:text="${recommendation.scoreExplanation}">почему выбран</p>
+        <a class="btn btn-primary" th:href="${recommendation.course.url}" target="_blank" rel="noopener noreferrer">Открыть</a>
+    </section>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

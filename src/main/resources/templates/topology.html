@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/common :: head('Топология')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('topology')}"></header>
+<main class="shell">
+    <h1>Топология сервисов</h1>
+    <p class="muted">Один запрос проходит через gateway → catalog → provider: три отдельных JVM-процесса.</p>
+    <p class="error" th:if="${error != null}" th:text="${error}"></p>
+    <section class="card" th:if="${topology != null}">
+        <div class="chain">
+            <div class="node"><strong th:text="${topology.service}">gateway</strong><span>:8080</span></div>
+            <span class="arrow">→</span>
+            <div class="node"><strong th:text="${topology.catalog.service}">catalog</strong><span>:8081</span></div>
+            <span class="arrow">→</span>
+            <div class="node"><strong th:text="${topology.catalog.provider.service}">provider</strong><span>:8082</span></div>
+        </div>
+        <p th:text="'provider: ' + ${topology.catalog.provider.status}">provider: UP</p>
+        <h2>Ответ /api/topology</h2>
+        <pre th:text="${topology}">{"service":"gateway",...}</pre>
+    </section>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,24 @@
+server:
+  port: ${GATEWAY_PORT:8080}
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/coursetracker}
+    username: ${SPRING_DATASOURCE_USERNAME:coursetracker}
+    password: ${SPRING_DATASOURCE_PASSWORD:devpassword123}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: false
+
+app:
+  catalog-url: ${CATALOG_URL:http://localhost:8081}
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-please-32-chars}
+    access-token-ttl-minutes: ${ACCESS_TOKEN_TTL_MINUTES:120}

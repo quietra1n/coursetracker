@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/common :: head('Прогресс')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('progress')}"></header>
+<main class="shell">
+    <h1>Прогресс обучения</h1>
+    <p class="muted">Процент и статус считает catalog, сохраняет PostgreSQL через gateway.</p>
+    <p class="notice" th:if="${saved != null}" th:text="${saved}"></p>
+    <p class="error" th:if="${error != null}" th:text="${error}"></p>
+
+    <form class="card form-grid" method="post" th:action="@{/ui/progress}">
+        <label>ID курса<input name="courseId" value="demo-stepik-java" required></label>
+        <label>Название<input name="title" value="Java: основы и практика"></label>
+        <label>Пройдено модулей<input name="doneModules" type="number" min="0" value="3"></label>
+        <label>Всего модулей<input name="totalModules" type="number" min="1" value="10"></label>
+        <label>Дедлайн<input name="deadline" type="date"></label>
+        <label>Заметки<input name="notes" placeholder="например, повторить коллекции"></label>
+        <button class="btn btn-primary" type="submit">Сохранить</button>
+    </form>
+
+    <div class="card table-wrap" th:if="${progress != null}">
+        <table>
+            <thead><tr><th>Курс</th><th>Модули</th><th>Процент</th><th>Статус</th><th>Дедлайн</th><th>Предупреждение</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${progress}">
+                <td th:text="${p.title}">Курс</td>
+                <td th:text="${p.doneModules} + ' / ' + ${p.totalModules}">3 / 10</td>
+                <td th:text="${p.percent} + '%'">30%</td>
+                <td><span class="badge" th:text="${p.status}">in_progress</span></td>
+                <td th:text="${p.deadline} == null ? '—' : ${p.deadline}">—</td>
+                <td th:text="${p.warning} == null ? '—' : ${p.warning}">—</td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="muted" th:if="${progress.isEmpty()}">Записей пока нет — сохраните первый прогресс.</p>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

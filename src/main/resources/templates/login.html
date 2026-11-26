@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/common :: head('Вход')}"></head>
+<body class="auth-page">
+<div class="auth-card">
+    <div class="brand big">CourseTracker<span class="brand-dot">.</span></div>
+    <h1>Вход в систему</h1>
+    <p class="muted">Регистрация закрыта: учётные записи создаются миграцией.</p>
+    <form id="login-form" class="stack">
+        <label>Email<input id="email" type="email" value="demo@example.com" required autocomplete="username"></label>
+        <label>Пароль<input id="password" type="password" value="demopass123" required autocomplete="current-password"></label>
+        <button class="btn btn-primary" type="submit">Войти</button>
+    </form>
+    <p id="login-error" class="error" hidden></p>
+    <div class="hint">
+        <strong>Демо-логины</strong>
+        <ul><li th:each="u : ${demoUsers}" th:text="${u}">demo@example.com / demopass123</li></ul>
+    </div>
+</div>
+<script th:src="@{/js/app.js}" defer></script>
+<script>
+    document.getElementById('login-form').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const error = document.getElementById('login-error');
+        error.hidden = true;
+        const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value
+            })
+        });
+        if (response.ok) {
+            window.location.href = '/ui/courses';
+        } else {
+            const body = await response.json().catch(() => ({message: 'Не удалось войти'}));
+            error.textContent = body.message || 'Не удалось войти';
+            error.hidden = false;
+        }
+    });
+</script>
+</body>
+</html>

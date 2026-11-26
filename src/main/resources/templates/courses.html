@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head th:replace="~{fragments/common :: head('Каталог курсов')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header('courses')}"></header>
+<main class="shell">
+    <h1>Каталог курсов</h1>
+    <p class="muted">До 10 результатов. Источник данных — provider; недоступные платформы помечаются как ДЕМО.</p>
+
+    <form class="filters card" method="get" th:action="@{/ui/courses}">
+        <label>Тема<input name="topic" th:value="${query.topic}" placeholder="Java, DevOps, SQL"></label>
+        <label>Уровень
+            <select name="level">
+                <option value="">любой</option>
+                <option value="beginner" th:selected="${query.level} == 'beginner'">beginner</option>
+                <option value="middle" th:selected="${query.level} == 'middle'">middle</option>
+                <option value="advanced" th:selected="${query.level} == 'advanced'">advanced</option>
+            </select>
+        </label>
+        <label>Платформа
+            <select name="platform">
+                <option value="">любая</option>
+                <option value="Stepik" th:selected="${query.platform} == 'Stepik'">Stepik</option>
+                <option value="Coursera" th:selected="${query.platform} == 'Coursera'">Coursera</option>
+                <option value="Udemy" th:selected="${query.platform} == 'Udemy'">Udemy</option>
+            </select>
+        </label>
+        <label>Бюджет, ₽<input name="maxPrice" type="number" min="0" step="1" th:value="${query.maxPrice}"></label>
+        <label>Язык<input name="language" th:value="${query.language}" placeholder="ru / en"></label>
+        <label class="check"><input type="checkbox" name="certificate" value="true" th:checked="${query.certificate}"> с сертификатом</label>
+        <label class="check"><input type="checkbox" name="realOnly" value="true" th:checked="${query.realOnly}"> только реальные курсы</label>
+        <button class="btn btn-primary" type="submit">Применить</button>
+    </form>
+
+    <p class="error" th:if="${error != null}" th:text="${error}"></p>
+    <div class="notice" th:if="${warnings != null and !warnings.isEmpty()}">
+        <strong>Предупреждение об источниках:</strong>
+        <ul><li th:each="w : ${warnings}" th:text="${w}"></li></ul>
+    </div>
+
+    <div class="card table-wrap" th:if="${courses != null}">
+        <table>
+            <thead><tr>
+                <th>Курс</th><th>Платформа</th><th>Тема</th><th>Уровень</th><th>Час/нед</th>
+                <th>Недель</th><th>Цена</th><th>Рейтинг</th><th>Язык</th><th>Сертификат</th><th>Открыть</th>
+            </tr></thead>
+            <tbody>
+            <tr th:each="c : ${courses}">
+                <td>
+                    <strong th:text="${c.title}">Название</strong>
+                    <span class="badge demo" th:if="${c.demo}">ДЕМО</span>
+                    <span class="badge real" th:unless="${c.demo}">РЕАЛЬНЫЙ</span>
+                    <div class="muted small" th:text="${c.description}">описание</div>
+                </td>
+                <td th:text="${c.platform}">Stepik</td>
+                <td th:text="${c.topic}">Java</td>
+                <td th:text="${c.level}">beginner</td>
+                <td th:text="${c.hoursPerWeek}">4</td>
+                <td th:text="${c.weeks}">12</td>
+                <td th:text="${c.free ? 'бесплатно' : (c.price == null ? 'не указана' : c.price)}">0</td>
+                <td th:text="${c.rating == null ? '—' : c.rating}">4.7</td>
+                <td th:text="${c.language == null ? '—' : c.language}">ru</td>
+                <td th:text="${c.certificate} ? 'да' : 'нет'">да</td>
+                <td><a class="btn btn-ghost" th:href="${c.url}" target="_blank" rel="noopener noreferrer">Открыть</a></td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="muted" th:if="${courses.isEmpty()}">Курсы по таким фильтрам не найдены. Попробуйте сбросить фильтры.</p>
+    </div>
+    <div class="card" th:if="${sourceStatus != null}">
+        <h2>Статус источников</h2>
+        <p class="small" th:each="entry : ${sourceStatus}" th:text="${entry.key} + ': ' + ${entry.value}">Stepik: HTTP 401</p>
+    </div>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

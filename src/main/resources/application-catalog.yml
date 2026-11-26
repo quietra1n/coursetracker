@@ -1,0 +1,15 @@
+server:
+  port: ${CATALOG_PORT:8081}
+
+spring:
+  jpa:
+    repositories:
+      enabled: false
+    hibernate:
+      ddl-auto: none
+
+app:
+  provider-url: ${PROVIDER_URL:http://localhost:8082}
+  cache:
+    ttl-minutes: 12
+    max-entries: 200
