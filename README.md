@@ -132,7 +132,7 @@ mvn -B test
 docker run --rm -v "${PWD}:/app" -w /app maven:3.9-eclipse-temurin-17 mvn -B -ntp test
 ```
 
-19 юнит-тестов: ключи кэша, TTL/LRU, скоринг, построение плана, проверка невыполнимого плана,
+20 юнит-тестов: ключи кэша, TTL/LRU, скоринг, построение плана, проверка невыполнимого плана,
 дедлайны, JWT, breaker, честность демо-данных, вложенная топология.
 
 ## Структура
@@ -151,7 +151,7 @@ src/main/java/com/example/coursetracker/
   catalog/  домен: каталог, план, скоринг, кэш, прогресс; ProviderClient
   provider/ реальные запросы к платформам, нормализация, breaker
   common/   DTO и контракт CourseSource
-docs/c4.md, docs/checks.md  архитектура и протокол защиты
+docs/c4.md, docs/checks.md, docs/cheatsheet.md  архитектура, протокол и шпаргалка защиты
 tools/smoke.sh, tools/demo-run.ps1
 light-site/index.html     статическая демо-страница, открывается без сборки
 .github/workflows/ci.yml  mvn test → compose build/up → smoke

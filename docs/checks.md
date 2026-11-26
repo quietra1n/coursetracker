@@ -156,7 +156,7 @@ HTML/JSON ответы сохраняются в `artifacts/demo/`.
 Перед сдачей:
 
 ```powershell
-mvn -B test          # 19 тестов зелёные
+mvn -B test          # 20 тестов зелёные
 git status --short   # пустой
 git log -1 --format=%H
 ```
