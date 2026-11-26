@@ -25,7 +25,7 @@ public class CatalogExceptionHandler {
     public ResponseEntity<ApiError> upstream(ServiceException e) {
         HttpStatus status = e.status() >= 400 && e.status() <= 599
                 ? HttpStatus.valueOf(e.status()) : HttpStatus.BAD_GATEWAY;
-        return ResponseEntity.status(status).body(new ApiError("upstream_error", e.getMessage()));
+        return ResponseEntity.status(status).body(new ApiError(e.error(), e.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)

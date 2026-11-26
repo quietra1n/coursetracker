@@ -92,7 +92,8 @@ curl.exe -i -X POST http://localhost/api/plan -H "Authorization: Bearer $token" 
 ```
 
 Не должно быть `500` и `Whitelabel Error Page`: `IllegalStateException` ловится
-`CatalogExceptionHandler`, а `onStatus(...)` в `CatalogClient` переносит `message` в gateway.
+`CatalogExceptionHandler`, а `onStatus(...)` в `CatalogClient` переносит в gateway и
+`message`, и код `invalid_request`. Это проверяет `tools/smoke.sh`.
 
 ## 5. Прогресс и БД
 
@@ -118,7 +119,8 @@ curl.exe http://localhost:8082/actuator/metrics/pt.source.breaker.open
 **Ответ:** кэш и скоринг — в catalog (`pt.cache.*`, TTL 12 мин, до 200 записей),
 запросы к платформам и состояние цепи — в provider (`pt.source.requests`,
 `pt.source.breaker.open`). Эндпоинты открыты без логина и проксируются только через
-`location /actuator/` nginx; внутренние `/internal/**` наружу не выходят.
+`location /actuator/` nginx; внутренние `/internal/**` наружу не выходят
+(nginx отдаёт 404, проверка есть в `tools/smoke.sh`).
 
 **Вопрос:** что будет, если остановить provider?
 

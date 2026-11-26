@@ -45,7 +45,7 @@ public class CatalogClient {
                         .build())
                 .retrieve()
                 .onStatus(status -> status.isError(), (request, response) -> {
-                    throw new ServiceException(response.getStatusCode().value(), errorMessage(response));
+                    throw upstream(response);
                 })
                 .body(CourseResponse.class);
     }
@@ -67,7 +67,7 @@ public class CatalogClient {
                 .uri("/internal/info")
                 .retrieve()
                 .onStatus(status -> status.isError(), (request, response) -> {
-                    throw new ServiceException(response.getStatusCode().value(), errorMessage(response));
+                    throw upstream(response);
                 })
                 .body(Topology.CatalogTopology.class);
     }
@@ -80,11 +80,11 @@ public class CatalogClient {
                     .body(body)
                     .retrieve()
                     .onStatus(status -> status.isError(), (request, response) -> {
-                        throw new ServiceException(response.getStatusCode().value(), errorMessage(response));
+                        throw upstream(response);
                     })
                     .body(type);
             if (result == null) {
-                throw new ServiceException(502, "catalog вернул пустой ответ " + path);
+                throw new ServiceException(502, "upstream_error", "catalog вернул пустой ответ " + path);
             }
             return result;
         } catch (ServiceException e) {
@@ -94,17 +94,19 @@ public class CatalogClient {
         }
     }
 
-    private String errorMessage(org.springframework.http.client.ClientHttpResponse response) {
+    /** Переносим и текст, и код ошибки catalog: invalid_request должен дойти до /api/**. */
+    private ServiceException upstream(org.springframework.http.client.ClientHttpResponse response) {
+        int status = 502;
         try {
+            status = response.getStatusCode().value();
             String body = new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8);
             ApiError error = objectMapper.readValue(body, ApiError.class);
             if (error.message() != null && !error.message().isBlank()) {
-                return error.message();
+                return new ServiceException(status, error.error(), error.message());
             }
-            return "catalog вернул HTTP " + response.getStatusCode().value();
-        } catch (Exception e) {
-            // не-JSON от внутреннего сервиса: отдаём короткий текст ошибки
-            return "catalog вернул ошибку (" + e.getClass().getSimpleName() + ")";
+        } catch (Exception ignored) {
+            // не-JSON от внутреннего сервиса: отдаём короткий текст статуса
         }
+        return new ServiceException(status, "upstream_error", "catalog вернул HTTP " + status);
     }
 }

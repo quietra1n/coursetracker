@@ -59,4 +59,8 @@ expect 'pt.cache.access' 'pt.cache.access' "$cache_metric"
 source_metric=$(curl -fsS --max-time 20 "$PROVIDER/actuator/metrics/pt.source.requests" || fail 'метрика источника недоступна')
 expect 'pt.source.requests' 'pt.source.requests' "$source_metric"
 
-echo 'SMOKE OK: health, login, topology, courses, plan(200/400), recommend, metrics'
+internal_code=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' "$BASE/internal/ping" || true)
+[ "$internal_code" = "404" ] || fail "/internal/** должен быть закрыт nginx, получен HTTP $internal_code"
+echo "OK  internal blocked"
+
+echo 'SMOKE OK: health, login, topology, courses, plan(200/400), recommend, metrics, internal blocked'
